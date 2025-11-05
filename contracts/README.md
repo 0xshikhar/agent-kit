@@ -1,0 +1,7 @@
+- Compile contracts: cd alpha-hash/contracts && npm run compile
+- Deploy to Hedera testnet: npm run deploy:hedera:testnet
+- Deploy to Hedera mainnet: npm run deploy:hedera:mainnet (requires proper mainnet keys)
+- Required env vars:
+- HEDERA_NETWORK ( testnet default, mainnet , or previewnet )
+- HEDERA_ACCOUNT_ID (e.g., 0.0.x )
+- HEDERA_PRIVATE_KEY (or PRIVATE_KEY as fallback)
