@@ -7,11 +7,11 @@
     "compile": "hardhat compile",
     "test": "hardhat test",
     "deploy:local": "hardhat run scripts/deploy.js --network localhost",
-    "deploy:goerli": "hardhat run scripts/deploy.js --network goerli",
-    "deploy:mumbai": "hardhat run scripts/deploy.js --network mumbai",
-    "deploy:filecoin": "hardhat run scripts/deploy.js --network filecoinCalibration",
-    "deploy:hedera:testnet": "node scripts/deploy.js",
-    "deploy:hedera:mainnet": "HEDERA_NETWORK=mainnet node scripts/deploy.js",
+    "deploy:sepolia": "hardhat run scripts/deploy.js --network sepolia",
+    "deploy:hedera:testnet": "hardhat run scripts/deploy.js --network hederaTestnet",
+    "deploy:hedera:mainnet": "hardhat run scripts/deploy.js --network hederaMainnet",
+    "deploy:hedera:evm:testnet": "hardhat run scripts/deploy-evm.js --network hederaTestnet",
+    "deploy:hedera:evm:mainnet": "hardhat run scripts/deploy-evm.js --network hederaMainnet",
     "verify": "hardhat verify"
   },
   "keywords": [
