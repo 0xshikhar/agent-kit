@@ -6,6 +6,9 @@ import Yield from "../../pages/Yield";
 import Docs from "../../pages/Docs";
 import Portfolio from "../../pages/Portfolio";
 import Charts from "../../pages/Charts";
+import CopyTrading from "../../pages/CopyTrading";
+import Strategies from "../../pages/Strategies";
+import StrategyBuilder from "../../pages/StrategyBuilder";
 import NotFound from "../../pages/NotFound";
 
 export const AppRoutes: React.FC = () => {
@@ -17,6 +20,9 @@ export const AppRoutes: React.FC = () => {
         <Route path="/docs" element={<Docs />} />
         <Route path="/portfolio" element={<Portfolio />} />
         <Route path="/charts" element={<Charts />} />
+        <Route path="/copy-trading" element={<CopyTrading />} />
+        <Route path="/strategies" element={<Strategies />} />
+        <Route path="/strategies/builder" element={<StrategyBuilder />} />
         <Route path="*" element={<NotFound />} />
       </Routes>
     </BrowserRouter>
