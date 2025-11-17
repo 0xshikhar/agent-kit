@@ -45,6 +45,21 @@ module.exports = {
       url: `https://polygon-mainnet.g.alchemy.com/v2/${ALCHEMY_API_KEY}`,
       accounts: [PRIVATE_KEY]
     },
+    // Hedera EVM networks (JSON-RPC Relay)
+    hederaTestnet: {
+      url: 'https://testnet.hashio.io/api',
+      accounts: [PRIVATE_KEY],
+      chainId: 296,
+      gas: 10000000,
+      gasPrice: 3700000000000
+    },
+    hederaMainnet: {
+      url: 'https://mainnet.hashio.io/api',
+      accounts: [PRIVATE_KEY],
+      chainId: 295,
+      gas: 10000000,
+      gasPrice: 3700000000000
+    },
     filecoinCalibration: {
       url: "https://api.calibration.node.glif.io/rpc/v1",
       accounts: [PRIVATE_KEY]
