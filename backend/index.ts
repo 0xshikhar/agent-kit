@@ -6,7 +6,7 @@ import { stdin as input, stdout as output } from "process";
 
 import { ChatPromptTemplate } from "@langchain/core/prompts";
 import { AgentExecutor, createToolCallingAgent } from "langchain/agents";
-import { ChatGroq } from "@langchain/groq";
+import { ChatOpenAI } from "@langchain/openai";
 import { Client, PrivateKey } from "@hashgraph/sdk";
 import { HederaLangchainToolkit, AgentMode, coreAccountQueryPlugin, coreAccountQueryPluginToolNames } from "hedera-agent-kit";
 import {accountQueryPlugin,accountQueryPluginToolNames, bestStrategyPlugin,bestStrategyPluginToolNames, autoSwapAgentPlugin, autoSwapAgentPluginToolNames} from "./my-custom-plugins/index.js";
@@ -16,9 +16,18 @@ import { isSmallTalk } from "./utils/isSmallTalk.js";
 type AnyObject = Record<string, any>;
 
 function createLLM() {
-  return new ChatGroq({
-    model: "llama-3.3-70b-versatile",
-    apiKey: process.env.GROQ_API_KEY,
+  const apiKey = process.env.OPENAI_API_KEY;
+  if (!apiKey) {
+    throw new Error(
+      "Missing OPENAI_API_KEY in environment. Add OPENAI_API_KEY=sk-... to your .env"
+    );
+  }
+
+  const model = process.env.OPENAI_MODEL || "gpt-4o-mini";
+
+  return new ChatOpenAI({
+    model,
+    apiKey,
     temperature: 0.15,
     verbose: false,
     maxRetries: 3,
