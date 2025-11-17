@@ -8,7 +8,7 @@ import {
 } from "@hashgraph/hedera-wallet-connect";
 import { createAppKit } from "@reown/appkit/react";
 import { WagmiAdapter } from "@reown/appkit-adapter-wagmi";
-import { mainnet } from "@reown/appkit/networks";
+import { hederaTestnet, mainnet } from "@reown/appkit/networks";
 
 import {
   PROJECT_ID,
@@ -77,13 +77,13 @@ export const initializeAppKit = async (): Promise<AppKitInitResult> => {
 
   // Create AppKit instance with all networks and adapters
   const appKitInstance = createAppKit({
-    adapters: [wagmiAdapter as any, hederaEVMAdapter, hederaNativeAdapter],
+    adapters: [hederaEVMAdapter, hederaNativeAdapter, wagmiAdapter as unknown],
     // @ts-expect-error expected type error for universal provider
     universalProvider: hederaUniversalProvider,
     projectId: PROJECT_ID,
     metadata,
     networks: allNetworks as [typeof allNetworks[0], ...typeof allNetworks],
-    defaultNetwork: mainnet, // Set default network
+    defaultNetwork: hederaTestnet, // Set default network
     ...appKitTheme,
   });
 
