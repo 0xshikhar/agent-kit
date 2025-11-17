@@ -1,0 +1,8 @@
+{
+  "autoSwapLimitSafe": "0x77A2ACfa6229286e8a078b638e2C5596B6Fbc9de",
+  "mockPriceOracle": "0xD7eC4f7ADb9E58b5fc28BafbC18d636D671d6bba",
+  "hederaTokenService": "abstract",
+  "iHederaTokenService": "interface",
+  "chainId": 296,
+  "network": "hederaTestnet"
+}
