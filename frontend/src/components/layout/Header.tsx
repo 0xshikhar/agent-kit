@@ -1,5 +1,4 @@
 import { Button } from "@/components/ui/button";
-import { ThemeToggle } from "@/components/ui/theme-toggle";
 import { useWallet } from "@/hooks/useHederaWallet";
 import {
   DropdownMenu,
@@ -8,42 +7,29 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Zap, Wallet, ChevronDown, Home, Bot, BarChart3, FileText, Briefcase } from "lucide-react";
+import { Sparkles, Wallet, ChevronDown, Home, Copy, LineChart, FileText, Briefcase, Menu, X } from "lucide-react";
 import { useState, useEffect } from "react";
+import { Link } from "react-router-dom";
 
 const NavigationTab = ({ href, children, icon: Icon, isActive = false }) => {
   return (
-    <a
-      href={href}
+    <Link
+      to={href}
       className={`
-        relative group flex items-center space-x-2 px-4 py-2.5 rounded-xl
-        transition-all duration-300 ease-out
+        relative group flex items-center gap-2 px-4 py-2 rounded-lg font-medium text-sm
+        transition-all duration-200
         ${isActive 
-          ? 'text-primary bg-primary/10 shadow-lg shadow-primary/20 border border-primary/20' 
-          : 'text-muted-foreground hover:text-foreground hover:bg-accent/50'
+          ? 'text-primary bg-primary/5' 
+          : 'text-muted-foreground hover:text-foreground hover:bg-secondary'
         }
-        hover:shadow-md hover:scale-105 hover:-translate-y-0.5
-        backdrop-blur-sm
       `}
     >
-      <Icon className="h-4 w-4 transition-transform group-hover:scale-110" />
-      <span className="font-medium text-sm tracking-wide">{children}</span>
-      
-      {/* Animated underline */}
-      <div className={`
-        absolute -bottom-1 left-1/2 transform -translate-x-1/2
-        h-0.5 bg-gradient-to-r from-primary to-primary/50 rounded-full
-        transition-all duration-300
-        ${isActive ? 'w-3/4 opacity-100' : 'w-0 opacity-0 group-hover:w-1/2 group-hover:opacity-70'}
-      `} />
-      
-      {/* Glow effect */}
-      <div className={`
-        absolute inset-0 rounded-xl bg-gradient-to-r from-primary/5 to-primary/10
-        transition-opacity duration-300
-        ${isActive ? 'opacity-100' : 'opacity-0 group-hover:opacity-50'}
-      `} />
-    </a>
+      <Icon className="h-4 w-4" />
+      <span>{children}</span>
+      {isActive && (
+        <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-1/2 h-0.5 bg-primary rounded-full" />
+      )}
+    </Link>
   );
 };
 
@@ -58,154 +44,126 @@ export const Header = () => {
   } = useWallet();
 
   const [activeTab, setActiveTab] = useState("/");
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
-  // Update active tab based on current location
   useEffect(() => {
     setActiveTab(window.location.pathname);
   }, []);
 
   return (
-    <header className="glass border-b border-primary/20 sticky top-0 z-50 backdrop-blur-xl">
-      <div className="container mx-auto px-4 py-4">
-        <div className="flex items-center justify-between">
-          {/* Left: Logo + Brand */}
-          <div className="flex items-center space-x-3">
-            <div className="flex items-center space-x-3 group">
-              <div className="relative">
-                <img
-                  src="/alphaHashLogo.png"
-                  alt="AlphaHash Logo"
-                  width={70}
-                  height={70}
-                  className="transition-transform duration-300 group-hover:scale-105 group-hover:rotate-3"
-                />
-                <div className="absolute inset-0 rounded-full bg-gradient-to-r from-primary/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 blur-xl" />
-              </div>
-              <div className="flex flex-col">
-                <span className="text-xl font-bold gradient-text bg-gradient-to-r from-primary via-primary/80 to-primary/60 bg-clip-text">
-                  AlphaHash AI
-                </span>
-                <span className="text-xs text-muted-foreground/70 font-medium tracking-wider">
-                  Smart DeFi Yield
-                </span>
-              </div>
+    <header className="sticky top-0 z-50 w-full border-b border-border bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
+      <div className="container mx-auto px-4">
+        <div className="flex h-16 items-center justify-between">
+          {/* Logo */}
+          <Link to="/" className="flex items-center gap-3 group">
+            <img
+              src="/alphaHashLogo.png"
+              alt="AlphaHash"
+              width={40}
+              height={40}
+              className="transition-transform group-hover:scale-105"
+            />
+            <div className="flex flex-col">
+              <span className="text-lg font-bold gradient-hero">AlphaHash</span>
+              <span className="text-xs text-muted-foreground">Smart Copy Trading</span>
             </div>
-          </div>
+          </Link>
 
-          {/* Center: Elegant Navigation */}
-          <nav className="hidden md:flex items-center space-x-2 bg-background/50 backdrop-blur-sm">
-            <NavigationTab 
-              href="/" 
-              icon={Home}
-              isActive={activeTab === "/"}
-            >
+          {/* Desktop Navigation */}
+          <nav className="hidden md:flex items-center gap-1">
+            <NavigationTab href="/" icon={Home} isActive={activeTab === "/"}>
               Home
             </NavigationTab>
-            
-            <NavigationTab 
-              href="/yield" 
-              icon={Bot}
-              isActive={activeTab === "/yield"}
-            >
-              AI Agent
+            <NavigationTab href="/copy-trading" icon={Copy} isActive={activeTab === "/copy-trading"}>
+              Copy Trading
             </NavigationTab>
-            
+            <NavigationTab href="/strategies" icon={LineChart} isActive={activeTab === "/strategies"}>
+              Strategies
+            </NavigationTab>
             {isConnected && (
-              <>
-                <NavigationTab 
-                  href="/portfolio" 
-                  icon={Briefcase}
-                  isActive={activeTab === "/portfolio"}
-                >
-                  Portfolio
-                </NavigationTab>
-                
-                <NavigationTab 
-                  href="/charts" 
-                  icon={BarChart3}
-                  isActive={activeTab === "/charts"}
-                >
-                  Charts
-                </NavigationTab>
-              </>
+              <NavigationTab href="/portfolio" icon={Briefcase} isActive={activeTab === "/portfolio"}>
+                Portfolio
+              </NavigationTab>
             )}
-            
-            <NavigationTab 
-              href="/docs" 
-              icon={FileText}
-              isActive={activeTab === "/docs"}
-            >
+            <NavigationTab href="/docs" icon={FileText} isActive={activeTab === "/docs"}>
               Docs
             </NavigationTab>
           </nav>
 
-          {/* Right: Actions */}
-          <div className="flex items-center space-x-4">
-            <div className="relative">
-              <ThemeToggle />
-            </div>
-            
+          {/* Actions */}
+          <div className="flex items-center gap-3">
             {!isConnected ? (
-              <Button 
-                variant="hero" 
-                size="sm" 
-                className="relative overflow-hidden group shadow-lg hover:shadow-primary/25 transition-all duration-300"
-                asChild
-              >
-                <a href="/yield" className="flex items-center space-x-2">
-                  <Zap className="h-4 w-4 transition-transform group-hover:scale-110 group-hover:rotate-12" />
-                  <span className="font-medium">Start Earning</span>
-                  
-                  {/* Animated background gradient */}
-                  <div className="absolute inset-0 bg-gradient-to-r from-primary via-primary/80 to-primary opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-                  <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-1000" />
-                </a>
-              </Button>
+              <> 
+                <Button onClick={connectWallet} className="bg-primary hover:bg-primary/90">
+                <Sparkles className="h-4 w-4" />
+                Connect Wallet
+            </Button>
+              </>
             ) : (
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <Button
-                    variant="hero"
-                    className="relative flex items-center space-x-2 shadow-lg hover:shadow-primary/25 transition-all duration-300 group"
-                  >
-                    <div className="w-2 h-2 rounded-full bg-green-500 animate-pulse shadow-sm shadow-green-500/50"></div>
-                    <Wallet className="h-4 w-4 transition-transform group-hover:scale-110" />
-                    <span className="font-medium">{getShortAddress()}</span>
-                    <ChevronDown className="h-4 w-4 transition-transform group-hover:rotate-180 duration-200" />
+                  <Button variant="outline" className="gap-2">
+                    <div className="w-2 h-2 rounded-full bg-success animate-pulse" />
+                    <Wallet className="h-4 w-4" />
+                    <span className="hidden sm:inline">{getShortAddress()}</span>
+                    <ChevronDown className="h-4 w-4" />
                   </Button>
                 </DropdownMenuTrigger>
-                <DropdownMenuContent 
-                  align="end" 
-                  className="w-56 glass border-primary/20 shadow-xl"
-                >
-                  <div className="px-3 py-2 bg-gradient-to-r from-primary/10 to-transparent rounded-t-md">
-                    <div className="text-sm font-medium flex items-center space-x-2">
-                      <div className="w-2 h-2 rounded-full bg-green-500"></div>
-                      <span>Connected to {getNetworkName()}</span>
-                    </div>
-                    <div className="text-xs text-muted-foreground break-all font-mono mt-1 bg-background/50 rounded px-2 py-1">
+                <DropdownMenuContent align="end" className="w-64">
+                  <div className="px-3 py-2">
+                    <div className="text-sm font-medium">Connected to {getNetworkName()}</div>
+                    <div className="text-xs text-muted-foreground font-mono mt-1 break-all">
                       {address}
                     </div>
                   </div>
-                  <DropdownMenuSeparator className="bg-primary/10" />
-                  <DropdownMenuItem
-                    onClick={() => navigator.clipboard.writeText(address)}
-                    className="hover:bg-primary/10 transition-colors cursor-pointer"
-                  >
-                    <span className="font-medium">Copy Address</span>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem onClick={() => navigator.clipboard.writeText(address)}>
+                    Copy Address
                   </DropdownMenuItem>
-                  <DropdownMenuSeparator className="bg-primary/10" />
-                  <DropdownMenuItem
-                    onClick={disconnect}
-                    className="text-red-600 hover:bg-red-50 dark:hover:bg-red-950/20 transition-colors cursor-pointer font-medium"
-                  >
-                    Disconnect Wallet
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem onClick={disconnect} className="text-destructive">
+                    Disconnect
                   </DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>
             )}
+
+            {/* Mobile Menu Toggle */}
+            <Button
+              variant="ghost"
+              size="icon"
+              className="md:hidden"
+              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+            >
+              {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+            </Button>
           </div>
         </div>
+
+        {/* Mobile Menu */}
+        {mobileMenuOpen && (
+          <div className="md:hidden py-4 border-t border-border animate-fade-in">
+            <nav className="flex flex-col gap-2">
+              <NavigationTab href="/" icon={Home} isActive={activeTab === "/"}>
+                Home
+              </NavigationTab>
+              <NavigationTab href="/copy-trading" icon={Copy} isActive={activeTab === "/copy-trading"}>
+                Copy Trading
+              </NavigationTab>
+              <NavigationTab href="/strategies" icon={LineChart} isActive={activeTab === "/strategies"}>
+                Strategies
+              </NavigationTab>
+              {isConnected && (
+                <NavigationTab href="/portfolio" icon={Briefcase} isActive={activeTab === "/portfolio"}>
+                  Portfolio
+                </NavigationTab>
+              )}
+              <NavigationTab href="/docs" icon={FileText} isActive={activeTab === "/docs"}>
+                Docs
+              </NavigationTab>
+            </nav>
+          </div>
+        )}
       </div>
     </header>
   );
