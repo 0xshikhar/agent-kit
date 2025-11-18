@@ -7,13 +7,8 @@ import {
   AccountId,
 } from "@hashgraph/sdk";
 import { Context, Tool } from "hedera-agent-kit";
-
-// CONFIG
-const CONTRACT_ADDRESS = process.env.AUTOSWAP_CONTRACT || "0.0.6893391";
-const TOKENS: Record<string, { symbol: string; decimals: number }> = {
-  USDC: { symbol: "USDC", decimals: 6 },
-  SAUCE: { symbol: "SAUCE", decimals: 18 },
-};
+import { getAutoSwapAddress, getTokenInfo } from "../../../config/contracts";
+import { ContractFunctionParameters } from "@hashgraph/sdk";
 
 // --- Helpers ---
 
@@ -59,22 +54,25 @@ function validateOrderId(orderId: string): bigint {
 async function contractCall(
   client: Client,
   funcName: string,
-  params: { type: string; value: any }[] = []
+  params?: ContractFunctionParameters
 ) {
-  const cid = ContractId.fromString(CONTRACT_ADDRESS);
-  const call = await new ContractCallQuery()
+  const contractAddress = getAutoSwapAddress();
+  if (!contractAddress) {
+    throw new Error("AutoSwap contract not configured");
+  }
+  const cid = ContractId.fromSolidityAddress(contractAddress);
+  const query = new ContractCallQuery()
     .setContractId(cid)
     .setGas(300_000)
-    .setFunction(funcName, params)
-    .execute(client);
+    .setFunction(funcName, params);
+  const call = await query.execute(client);
   return call;
 }
 
 async function isValidOrder(client: Client, orderId: bigint): Promise<boolean> {
   try {
-    const call = await contractCall(client, "isValidOrder", [
-      { type: "uint256", value: orderId.toString() },
-    ]);
+    const params = new ContractFunctionParameters().addUint256(orderId.toString() as any);
+    const call = await contractCall(client, "isValidOrder", params);
     return call.getBool(0);
   } catch {
     return false;
@@ -82,9 +80,8 @@ async function isValidOrder(client: Client, orderId: bigint): Promise<boolean> {
 }
 
 async function getOrderDetailsRaw(client: Client, orderId: bigint) {
-  const call = await contractCall(client, "getOrderDetails", [
-    { type: "uint256", value: orderId.toString() },
-  ]);
+  const params = new ContractFunctionParameters().addUint256(orderId.toString() as any);
+  const call = await contractCall(client, "getOrderDetails", params);
 
   return {
     tokenOut: call.getAddress(0),
@@ -100,9 +97,8 @@ async function getOrderDetailsRaw(client: Client, orderId: bigint) {
 
 async function canExecuteOrder(client: Client, orderId: bigint): Promise<[boolean, string]> {
   try {
-    const call = await contractCall(client, "canExecuteOrder", [
-      { type: "uint256", value: orderId.toString() },
-    ]);
+    const params = new ContractFunctionParameters().addUint256(orderId.toString() as any);
+    const call = await contractCall(client, "canExecuteOrder", params);
     return [call.getBool(0), call.getString(1)];
   } catch {
     return [false, "Status check temporarily unavailable"];
@@ -117,7 +113,12 @@ function getExecutionStatus(order: any, canExecute: boolean, reason: string) {
 }
 
 function formatOrderDetails(orderId: string, order: any, canExecute: boolean, reason: string) {
-  const tokenInfo = TOKENS[order.tokenOut] || { symbol: order.tokenOut, decimals: 18 };
+  let tokenInfo;
+  try {
+    tokenInfo = getTokenInfo(order.tokenOut);
+  } catch {
+    tokenInfo = { symbol: order.tokenOut, decimals: 18, address: order.tokenOut };
+  }
   const { status, recommendation, timeToExpiry, canExecute: canActuallyExecute } = getExecutionStatus(order, canExecute, reason);
   const expiryDate = new Date(order.expirationTime * 1000).toLocaleString();
 
