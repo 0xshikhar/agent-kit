@@ -9,16 +9,11 @@ import {
   AccountId,
 } from "@hashgraph/sdk";
 import { Context, Tool } from "hedera-agent-kit";
+import { getAutoSwapAddress, getTokenInfo } from "../../../config/contracts";
+import { ContractFunctionParameters } from "@hashgraph/sdk";
 
 // CONFIG
-const CONTRACT_ADDRESS = "0.0.6913732";
 const MAX_FETCH_LIMIT = 50;
-
-// Token metadata (replace with your tokens)
-const TOKENS: Record<string, { symbol: string; decimals: number }> = {
-  USDC: { symbol: "USDC", decimals: 6 },
-  SAUCE: { symbol: "SAUCE", decimals: 18 },
-};
 
 // --- Helpers ---
 
@@ -61,16 +56,18 @@ async function getWalletBalance(client: Client, accountId: string): Promise<bigi
       .setAccountId(AccountId.fromString(accountId))
       .execute(client);
     // Hbar to tinybars
-    return BigInt(res.hbars.toTinybars());
+    return BigInt(res.hbars.toTinybars().toString());
   } catch (err) {
     console.warn("Failed to fetch wallet balance:", err);
     return 0n;
   }
 }
 
-async function getContractBalance(client: Client, contractId: string): Promise<bigint> {
+async function getContractBalance(client: Client): Promise<bigint> {
   try {
-    const cid = ContractId.fromString(contractId);
+    const contractAddress = getAutoSwapAddress();
+    if (!contractAddress) return 0n;
+    const cid = ContractId.fromSolidityAddress(contractAddress);
     const call = await new ContractCallQuery()
       .setContractId(cid)
       .setGas(200000)
@@ -84,13 +81,16 @@ async function getContractBalance(client: Client, contractId: string): Promise<b
   }
 }
 
-async function getUserOrders(client: Client, contractId: string, user: string): Promise<bigint[]> {
+async function getUserOrders(client: Client, user: string): Promise<bigint[]> {
   try {
-    const cid = ContractId.fromString(contractId);
+    const contractAddress = getAutoSwapAddress();
+    if (!contractAddress) return [];
+    const cid = ContractId.fromSolidityAddress(contractAddress);
+    const params = new ContractFunctionParameters().addAddress(user);
     const call = await new ContractCallQuery()
       .setContractId(cid)
       .setGas(300000)
-      .setFunction("getUserOrders", [{ type: "address", value: user }])
+      .setFunction("getUserOrders", params)
       .execute(client);
     const length = call.getUint256(0);
     const orders: bigint[] = [];
@@ -105,13 +105,16 @@ async function getUserOrders(client: Client, contractId: string, user: string): 
   }
 }
 
-async function getOrderDetails(client: Client, contractId: string, orderId: bigint) {
+async function getOrderDetails(client: Client, orderId: bigint) {
   try {
-    const cid = ContractId.fromString(contractId);
+    const contractAddress = getAutoSwapAddress();
+    if (!contractAddress) return null;
+    const cid = ContractId.fromSolidityAddress(contractAddress);
+    const params = new ContractFunctionParameters().addUint256(orderId.toString() as any);
     const call = await new ContractCallQuery()
       .setContractId(cid)
       .setGas(300000)
-      .setFunction("getOrderDetails", [{ type: "uint256", value: orderId.toString() }])
+      .setFunction("getOrderDetails", params)
       .execute(client);
 
     // decode expected fields; adjust indices based on your contract ABI
@@ -161,11 +164,11 @@ const monitorOrdersExecute = async (
   // balances
   const [walletBalance, contractBalance] = await Promise.all([
     getWalletBalance(client, user),
-    getContractBalance(client, CONTRACT_ADDRESS),
+    getContractBalance(client),
   ]);
 
   // orders
-  const orderIds = await getUserOrders(client, CONTRACT_ADDRESS, user);
+  const orderIds = await getUserOrders(client, user);
   if (orderIds.length === 0) {
     return `📊 No orders found. Wallet: ${Number(walletBalance)/1e8} HBAR, Contract: ${Number(contractBalance)/1e8} HBAR`;
   }
@@ -174,13 +177,18 @@ const monitorOrdersExecute = async (
 
   const orders: any[] = [];
   for (const id of recentOrderIds) {
-    const detail = await getOrderDetails(client, CONTRACT_ADDRESS, id);
+    const detail = await getOrderDetails(client, id);
     if (detail) orders.push({ id, ...detail });
   }
 
   // Format summary
   const lines = orders.map(o => {
-    const token = TOKENS[o.tokenAddress] || { symbol: o.tokenAddress, decimals: 18 };
+    let token;
+    try {
+      token = getTokenInfo(o.tokenAddress);
+    } catch {
+      token = { symbol: o.tokenAddress, decimals: 18, address: o.tokenAddress };
+    }
     const amountStr = formatUintWithDecimals(o.amountIn, 18);
     const priceStr = formatUintWithDecimals(o.triggerPrice, 18);
     const { status, timeToExpiry } = getExecutionStatus(o);
