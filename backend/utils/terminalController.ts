@@ -74,8 +74,9 @@ export class TerminalController {
     const coloredMessage = `${colors[type]}${icons[type]}${message}${colors.reset}`;
     console.log(coloredMessage);
     
-    // Add to log manager for file logging
-    logManager.addToBuffer(message, type);
+    // Map 'success' to 'info' for log manager
+    const logLevel = type === 'success' ? 'info' : type;
+    logManager.addToBuffer(message, logLevel);
   }
 
   /**
@@ -91,10 +92,25 @@ export class TerminalController {
   clearAndShowHeader() {
     console.clear();
     
+    // Dynamically load contract address
+    let contractDisplay = 'Not configured';
+    try {
+      const { getAutoSwapAddress } = require('../config/contracts');
+      const addr = getAutoSwapAddress();
+      if (addr) {
+        // Show first 6 and last 6 chars for readability
+        contractDisplay = addr.length > 20 
+          ? `${addr.slice(0, 8)}...${addr.slice(-6)}`
+          : addr;
+      }
+    } catch (e) {
+      contractDisplay = 'Error loading';
+    }
+    
     const header = [
       '🚀 AlphaHash AutoSwap Agent',
       '━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━',
-      '📝 Contract: 0x633da8',
+      `📝 Contract: ${contractDisplay}`,
       '💰 Tokens: USDC (6 dec), SAUCE (18 dec)', 
       '⚡ Limits: 0.01 - 180 HBAR per order',
       '━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━',
