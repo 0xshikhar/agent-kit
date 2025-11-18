@@ -53,7 +53,8 @@ async function deployAutoSwapLimitSafe() {
 
     // Associate supported tokens to the contract; tolerate failures
     try {
-        const tokens = await contract.getSupportedTokens();
+        const tokensResult = await contract.getSupportedTokens();
+        const tokens = Array.from(tokensResult);
         const assocTx = await contract.associateTokensToContract(tokens, { gasPrice: GAS_PRICE, gasLimit: 700_000 });
         await assocTx.wait();
         console.log('associateTokensToContract completed');
