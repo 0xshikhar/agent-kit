@@ -12,50 +12,15 @@ import {
   Hbar,
 } from "@hashgraph/sdk";
 import { Context, Tool } from "hedera-agent-kit";
-import fs from "fs";
-import path from "path";
+import { getAutoSwapAddress, getTokenInfo } from "../../../config/contracts";
 
-// Configuration constants
-// This contract address may be a solidity address from Hedera (0x...) — we convert below.
-const CONTRACT_SOLIDITY_ADDRESS = "0x0000000000000000000000000000000000697ec4";
-// ABI is not strictly necessary with the Hedera SDK if you use ContractFunctionParameters,
-// but we keep it available if you want to encode/inspect functions offline.
-const ABI_PATH = "./utils/AutoSwapLimit (1).json";
-
-// Token configurations (kept as provided). These should be solidity token addresses or the
-// 20-byte addresses your contract expects.
-const TOKENS = {
-  USDC: {
-    symbol: "USDC",
-    decimals: 6,
-    address: "0x00000000000000000000000000000000000014F5",
-  },
-  SAUCE: {
-    symbol: "SAUCE",
-    decimals: 18,
-    address: "0x0000000000000000000000000000000000120f46",
-  },
-} as const;
-
-// Load contract ABI (optional)
-let contractABI: any;
-try {
-  contractABI = JSON.parse(fs.readFileSync(path.resolve(ABI_PATH), "utf8"));
-} catch (error) {
-  // Not fatal — ABI useful for offline decoding but not required for SDK calls
-  console.warn("Warning: Failed to load contract ABI (optional):", error);
-}
+// Token configurations loaded from config
+// Use getTokenInfo(symbol) to resolve token details
+// Note: ABI not needed - we use ContractFunctionParameters directly
 
 // Helper: resolve token info
 function resolveTokenInfo(tokenSymbol: string) {
-  const symbol = tokenSymbol.toUpperCase();
-
-  if (symbol === "USDC") return TOKENS.USDC;
-  if (symbol === "SAUCE") return TOKENS.SAUCE;
-
-  throw new Error(
-    `Unsupported token: ${tokenSymbol}. Supported tokens: USDC, SAUCE`
-  );
+  return getTokenInfo(tokenSymbol);
 }
 
 /**
@@ -240,13 +205,18 @@ const createSwapOrderExecute = async (
       );
     }
 
-    // Convert provided solidity contract address to ContractId object
+    // Get deployed contract address
+    const contractAddress = getAutoSwapAddress();
+    if (!contractAddress) {
+      throw new Error("AutoSwap contract address not configured. Update backend/config/contracts.ts");
+    }
+    
+    // Convert to ContractId
     let contractId: ContractId;
     try {
-      contractId = ContractId.fromSolidityAddress(CONTRACT_SOLIDITY_ADDRESS);
+      contractId = ContractId.fromSolidityAddress(contractAddress);
     } catch (e) {
-      // If CONTRACT_SOLIDITY_ADDRESS is not solidity format, try parsing as string ContractId
-      contractId = ContractId.fromString(CONTRACT_SOLIDITY_ADDRESS);
+      contractId = ContractId.fromString(contractAddress);
     }
 
     // Prepare contract call
@@ -265,12 +235,12 @@ const createSwapOrderExecute = async (
       Math.round(triggerPrice * Math.pow(10, TRIGGER_PRICE_DECIMALS))
     ).toString();
 
-    // Build parameters
+    // Build parameters - SDK accepts strings for uint256 (cast to any to bypass TS type check)
     const functionParams = new ContractFunctionParameters()
       .addAddress(tokenInfo.address) // solidity address (20 bytes)
-      .addUint256(minAmountOutUint) // min tokens out (uint256)
-      .addUint256(triggerPriceScaled) // trigger price scaled to 18 decimals (uint256)
-      .addUint256(BigInt(expirationTime).toString()); // expiration as uint256
+      .addUint256(minAmountOutUint as any) // min tokens out (uint256 as string)
+      .addUint256(triggerPriceScaled as any) // trigger price scaled to 18 decimals (uint256 as string)
+      .addUint256(BigInt(expirationTime).toString() as any); // expiration as uint256 string
 
     // Hedera gas: set a reasonably high gas limit for contract execution
     const GAS_LIMIT = 3_000_000; // conservative default; increase if your contract is gas heavy
