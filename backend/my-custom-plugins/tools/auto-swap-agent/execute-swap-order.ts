@@ -8,13 +8,8 @@ import {
   AccountId,
 } from "@hashgraph/sdk";
 import { Context, Tool } from "hedera-agent-kit";
-
-// CONFIG
-const CONTRACT_ADDRESS = process.env.AUTOSWAP_CONTRACT || "0.0.6893391";
-const TOKENS: Record<string, { symbol: string; decimals: number }> = {
-  USDC: { symbol: "USDC", decimals: 6 },
-  SAUCE: { symbol: "SAUCE", decimals: 18 },
-};
+import { getAutoSwapAddress, getTokenInfo } from "../../../config/contracts";
+import { ContractFunctionParameters } from "@hashgraph/sdk";
 
 // --- Helpers ---
 function buildHederaClient(): Client {
@@ -57,9 +52,13 @@ function formatTimeRemaining(seconds: number): string {
 async function contractCall(
   client: Client,
   funcName: string,
-  params: { type: string; value: any }[] = []
+  params?: ContractFunctionParameters
 ) {
-  const cid = ContractId.fromString(CONTRACT_ADDRESS);
+  const contractAddress = getAutoSwapAddress();
+  if (!contractAddress) {
+    throw new Error("AutoSwap contract not configured");
+  }
+  const cid = ContractId.fromSolidityAddress(contractAddress);
   const call = await new ContractCallQuery()
     .setContractId(cid)
     .setGas(300_000)
@@ -71,9 +70,8 @@ async function contractCall(
 // --- Hedera-native order helpers ---
 async function isValidOrder(client: Client, orderId: bigint): Promise<boolean> {
   try {
-    const call = await contractCall(client, "isValidOrder", [
-      { type: "uint256", value: orderId.toString() },
-    ]);
+    const params = new ContractFunctionParameters().addUint256(orderId.toString() as any);
+    const call = await contractCall(client, "isValidOrder", params);
     return call.getBool(0);
   } catch {
     return false;
@@ -81,9 +79,8 @@ async function isValidOrder(client: Client, orderId: bigint): Promise<boolean> {
 }
 
 async function getOrderDetails(client: Client, orderId: bigint) {
-  const call = await contractCall(client, "getOrderDetails", [
-    { type: "uint256", value: orderId.toString() },
-  ]);
+  const params = new ContractFunctionParameters().addUint256(orderId.toString() as any);
+  const call = await contractCall(client, "getOrderDetails", params);
   return {
     tokenOut: call.getAddress(0),
     amountIn: BigInt(call.getUint256(1).toString()),
@@ -98,9 +95,8 @@ async function getOrderDetails(client: Client, orderId: bigint) {
 
 async function canExecuteOrder(client: Client, orderId: bigint): Promise<[boolean, string]> {
   try {
-    const call = await contractCall(client, "canExecuteOrder", [
-      { type: "uint256", value: orderId.toString() },
-    ]);
+    const params = new ContractFunctionParameters().addUint256(orderId.toString() as any);
+    const call = await contractCall(client, "canExecuteOrder", params);
     return [call.getBool(0), call.getString(1)];
   } catch {
     return [false, "Status check unavailable"];
@@ -132,14 +128,26 @@ async function executeSwapOrderHedera(client: Client, orderIdStr: string) {
     throw new Error(`Order #${orderId} cannot be executed: ${reason}`);
   }
 
-  const tokenInfo = TOKENS[order.tokenOut] || { symbol: order.tokenOut, decimals: 18 };
+  let tokenInfo;
+  try {
+    tokenInfo = getTokenInfo(order.tokenOut);
+  } catch {
+    tokenInfo = { symbol: order.tokenOut, decimals: 18, address: order.tokenOut };
+  }
+  
+  const contractAddress = getAutoSwapAddress();
+  if (!contractAddress) {
+    throw new Error("AutoSwap contract not configured");
+  }
+  
+  const execParams = new ContractFunctionParameters()
+    .addUint256(orderId.toString() as any)
+    .addUint256(order.triggerPrice.toString() as any);
+  
   const tx = await new ContractExecuteTransaction()
-    .setContractId(CONTRACT_ADDRESS)
+    .setContractId(ContractId.fromSolidityAddress(contractAddress))
     .setGas(500_000)
-    .setFunction("executeSwapOrder", [
-      { type: "uint256", value: orderId.toString() },
-      { type: "uint256", value: order.triggerPrice.toString() },
-    ])
+    .setFunction("executeSwapOrder", execParams)
     .execute(client);
 
   const receipt = await tx.getReceipt(client);
