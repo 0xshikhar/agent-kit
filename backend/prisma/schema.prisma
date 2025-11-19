@@ -1,13 +1,13 @@
-// Prisma Schema for AlphaHash V2
-// Database: PostgreSQL
-
-datasource db {
-  provider = "postgresql"
-  url      = env("DATABASE_URL")
-}
+// prisma/schema.prisma
+// Define your database models
 
 generator client {
-  provider = "prisma-client-js"
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider  = "postgresql"
 }
 
 // ============================================
@@ -29,7 +29,6 @@ model User {
   orders        Order[]
   strategies    Strategy[]
   following     CopyRelationship[] @relation("Follower")
-  followers     CopyRelationship[] @relation("Trader")
   traderProfile TraderProfile?
   copiedTrades  CopiedTrade[]
   portfolioSnapshots PortfolioSnapshot[]
