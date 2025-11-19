@@ -78,7 +78,7 @@ async function main() {
     console.log('Network:', networkName, 'ChainId:', chainId);
     console.log('Deployer:', await deployer.getAddress());
 
-    const deploymentDir = path.join(__dirname, '../src/deployments');
+    const deploymentDir = path.join(__dirname, '../../src/deployments');
     if (!fs.existsSync(deploymentDir)) fs.mkdirSync(deploymentDir, { recursive: true });
     const outfile = path.join(deploymentDir, `${networkName}.json`);
     const current = fs.existsSync(outfile) ? JSON.parse(fs.readFileSync(outfile, 'utf-8')) : {};
