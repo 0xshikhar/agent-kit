@@ -68,28 +68,7 @@ export const Header = () => {
               <span className="text-xs text-muted-foreground">Smart Copy Trading</span>
             </div>
           </Link>
-
-          {/* Desktop Navigation */}
-          <nav className="hidden md:flex items-center gap-1">
-            <NavigationTab href="/" icon={Home} isActive={activeTab === "/"}>
-              Home
-            </NavigationTab>
-            <NavigationTab href="/copy-trading" icon={Copy} isActive={activeTab === "/copy-trading"}>
-              Copy Trading
-            </NavigationTab>
-            <NavigationTab href="/strategies" icon={LineChart} isActive={activeTab === "/strategies"}>
-              Strategies
-            </NavigationTab>
-            {isConnected && (
-              <NavigationTab href="/portfolio" icon={Briefcase} isActive={activeTab === "/portfolio"}>
-                Portfolio
-              </NavigationTab>
-            )}
-            <NavigationTab href="/docs" icon={FileText} isActive={activeTab === "/docs"}>
-              Docs
-            </NavigationTab>
-          </nav>
-
+          
           {/* Actions */}
           <div className="flex items-center gap-3">
             {!isConnected ? (
@@ -139,31 +118,6 @@ export const Header = () => {
             </Button>
           </div>
         </div>
-
-        {/* Mobile Menu */}
-        {mobileMenuOpen && (
-          <div className="md:hidden py-4 border-t border-border animate-fade-in">
-            <nav className="flex flex-col gap-2">
-              <NavigationTab href="/" icon={Home} isActive={activeTab === "/"}>
-                Home
-              </NavigationTab>
-              <NavigationTab href="/copy-trading" icon={Copy} isActive={activeTab === "/copy-trading"}>
-                Copy Trading
-              </NavigationTab>
-              <NavigationTab href="/strategies" icon={LineChart} isActive={activeTab === "/strategies"}>
-                Strategies
-              </NavigationTab>
-              {isConnected && (
-                <NavigationTab href="/portfolio" icon={Briefcase} isActive={activeTab === "/portfolio"}>
-                  Portfolio
-                </NavigationTab>
-              )}
-              <NavigationTab href="/docs" icon={FileText} isActive={activeTab === "/docs"}>
-                Docs
-              </NavigationTab>
-            </nav>
-          </div>
-        )}
       </div>
     </header>
   );
