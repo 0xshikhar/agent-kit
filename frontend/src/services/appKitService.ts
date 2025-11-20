@@ -50,7 +50,6 @@ export const initializeAppKit = async (): Promise<AppKitInitResult> => {
     networks: evmNetworks,
     projectId: PROJECT_ID,
   });
-
   console.log("⚡ Wagmi adapter created");
 
   // Create Hedera EVM Adapter
@@ -77,7 +76,9 @@ export const initializeAppKit = async (): Promise<AppKitInitResult> => {
 
   // Create AppKit instance with all networks and adapters
   const appKitInstance = createAppKit({
-    adapters: [hederaEVMAdapter, hederaNativeAdapter, wagmiAdapter as unknown],
+    // Casting wagmiAdapter to any to combine with Hedera adapters in a single adapters array
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    adapters: [wagmiAdapter as any, hederaEVMAdapter, hederaNativeAdapter],
     // @ts-expect-error expected type error for universal provider
     universalProvider: hederaUniversalProvider,
     projectId: PROJECT_ID,
@@ -91,7 +92,7 @@ export const initializeAppKit = async (): Promise<AppKitInitResult> => {
 
   // Setup event listeners
   setupWalletEventListeners(hederaUniversalProvider);
-
+  
   // Detect wallet providers
   detectWalletProviders();
 
