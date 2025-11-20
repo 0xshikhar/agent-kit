@@ -21,7 +21,7 @@
 
 ```bash
 cd backend
-npm run dev:terminal
+bun run dev:terminal
 ```
 
 Try:
@@ -65,14 +65,14 @@ OPENAI_MODEL=gpt-4o-mini  # optional
 **Option A: PM2 (Recommended)**
 ```bash
 # Install PM2
-npm install -g pm2
+bun install -g pm2
 
 # Start backend
 cd backend
-pm2 start npm --name "alphahash-backend" -- run dev:terminal
+pm2 start bun --name "alphahash-backend" -- run dev:terminal
 
 # Or for API mode (after creating api/server.ts)
-pm2 start npm --name "alphahash-api" -- run dev:api
+pm2 start bun --name "alphahash-api" -- run dev:api
 
 # Save PM2 config
 pm2 save
@@ -87,10 +87,10 @@ FROM node:20-alpine
 WORKDIR /app
 
 COPY package*.json ./
-RUN npm ci --production
+RUN bun ci --production
 
 COPY . .
-RUN npm run build
+RUN bun run build
 
 ENV NODE_ENV=production
 EXPOSE 3001
@@ -113,8 +113,8 @@ docker run -d \
 **Render.com**:
 1. Connect GitHub repo
 2. Select "Node" environment
-3. Build: `npm install && npm run build`
-4. Start: `npm run dev:terminal` or `npm run dev:api`
+3. Build: `bun install && bun run build`
+4. Start: `bun run dev:terminal` or `bun run dev:api`
 5. Add environment variables in dashboard
 
 **Railway.app**:
@@ -134,12 +134,12 @@ sudo apt-get install -y nodejs
 # Clone and setup
 git clone your-repo
 cd backend
-npm install
-npm run build
+bun install
+bun run build
 
 # Use PM2
-npm install -g pm2
-pm2 start npm --name alphahash -- run dev:api
+bun install -g pm2
+pm2 start bun --name alphahash -- run dev:api
 pm2 startup
 pm2 save
 ```
@@ -149,7 +149,7 @@ pm2 save
 **Vercel (Recommended for Next.js)**:
 ```bash
 # Install Vercel CLI
-npm i -g vercel
+bun i -g vercel
 
 # Deploy
 cd frontend
@@ -161,7 +161,7 @@ NEXT_PUBLIC_API_URL=https://your-backend-url.com/api
 
 **Netlify**:
 1. Connect GitHub repo
-2. Build: `npm run build`
+2. Build: `bun run build`
 3. Publish directory: `.next`
 4. Add environment variables
 
@@ -267,16 +267,16 @@ pm2 restart alphahash-backend --watch
 ```bash
 # Backend tests
 cd backend
-npm test  # if tests exist
+bun test  # if tests exist
 
 # Manual testing
-npm run dev:terminal
+bun run dev:terminal
 # Try: "swap 10 HBAR for USDC at 0.1"
 # Try: "monitor my orders"
 # Try: "get order details 0"
 
 # Load testing (optional)
-npm install -g artillery
+bun install -g artillery
 artillery quick --count 10 --num 50 http://localhost:3001/api/orders
 ```
 
