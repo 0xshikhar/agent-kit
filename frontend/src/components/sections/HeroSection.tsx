@@ -37,16 +37,16 @@ export const HeroSection = () => {
 
             <div className="flex flex-col sm:flex-row gap-4">
               <Button variant="default" size="xl" className="shadow-lg shadow-primary/25 hover-glow" asChild>
-                <Link to="/copy-trading">
-                  <Copy className="h-5 w-5" />
-                  Start Copy Trading
+                <Link to="/app/chat">
+                  <Sparkles className="h-5 w-5" />
+                  Launch App
                   <ArrowRight className="h-5 w-5 ml-1" />
                 </Link>
               </Button>
               <Button variant="outline" size="xl" asChild>
-                <Link to="/strategies">
-                  <LineChart className="h-5 w-5" />
-                  Build Strategy
+                <Link to="/app/live-trading">
+                  <Zap className="h-5 w-5" />
+                  Start Trading
                 </Link>
               </Button>
             </div>
